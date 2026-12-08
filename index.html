@@ -6,84 +6,180 @@
 <title>Audit Automation | Termination Control (ITGC-AC-04)</title>
 <style>
   :root{
-    --ink:#2e2e38; --ink2:#3d3d4a; --yellow:#ffe600; --green:#86bc25; --red:#c8102e; --amber:#e08a00;
-    --bg:#f3f3f5; --card:#fff; --line:#dcdce1; --muted:#6b6b78;
+    --ink:#2e2e38; --ink2:#3d3d4a; --yellow:#ffe600; --green:#86bc25; --red:#c8102e; --amber:#e08a00; --blue:#3b78c4;
+    --bg:#f3f3f5; --card:#fff; --line:#dcdce1; --muted:#6b6b78; --ease:cubic-bezier(.22,.8,.3,1);
+    --shadow:0 1px 2px rgba(30,30,45,.06),0 4px 14px rgba(30,30,45,.06);
+    --shadow-lg:0 8px 28px rgba(30,30,45,.16);
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
-  header{background:var(--ink);color:#fff;display:flex;align-items:center;padding:0 24px;height:56px;border-bottom:4px solid var(--yellow)}
+  button,input,select,textarea{font:inherit}
+  :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+  /* ---------- Animations ---------- */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes shimmer{from{background-position:-200px 0}to{background-position:200px 0}}
+  @keyframes rowIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,230,0,.55)}50%{box-shadow:0 0 0 8px rgba(255,230,0,0)}}
+  .card,.kpi,.phase,.sign,.flow .box,.big-tile{animation:fadeUp .5s var(--ease) both}
+  .grid>*:nth-child(2){animation-delay:.06s}.grid>*:nth-child(3){animation-delay:.12s}.grid>*:nth-child(4){animation-delay:.18s}
+  .flow .box:nth-child(3){animation-delay:.08s}.flow .box:nth-child(5){animation-delay:.16s}.flow .box:nth-child(7){animation-delay:.24s}.flow .box:nth-child(9){animation-delay:.32s}
+  section>h1,section>.sub{animation:fadeUp .4s var(--ease) both}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  /* ---------- Layout ---------- */
+  header{background:var(--ink);color:#fff;display:flex;align-items:center;padding:0 24px;height:56px;border-bottom:4px solid var(--yellow);position:sticky;top:0;z-index:20}
   .logo{font-weight:800;letter-spacing:.5px;margin-right:28px}
   .logo span{color:var(--yellow)}
   header .crumb{color:#b9b9c4;font-size:13px}
   header .right{margin-left:auto;font-size:12px;color:#b9b9c4;display:flex;gap:16px;align-items:center}
-  header .right a{color:var(--yellow);cursor:pointer;text-decoration:underline}
+  header .right a{color:var(--yellow);cursor:pointer;text-decoration:none;border-bottom:1px dashed var(--yellow)}
+  .live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px}
+  .live.run{background:var(--yellow);animation:pulse 1.2s infinite}
   .layout{display:flex;min-height:calc(100vh - 60px)}
-  nav{width:210px;background:var(--ink2);padding-top:12px;flex-shrink:0}
-  nav button{display:block;width:100%;text-align:left;background:none;border:0;color:#d4d4dc;padding:12px 22px;font-size:14px;cursor:pointer;border-left:4px solid transparent}
-  nav button:hover{background:#4a4a58}
+  nav{width:220px;background:var(--ink2);padding-top:12px;flex-shrink:0;position:sticky;top:60px;height:calc(100vh - 60px)}
+  nav button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;color:#d4d4dc;padding:13px 22px;font-size:14px;cursor:pointer;border-left:4px solid transparent;transition:background .2s,color .2s,border-color .2s,padding .2s}
+  nav button i{font-style:normal;width:18px;text-align:center;opacity:.8}
+  nav button:hover{background:#4a4a58;padding-left:26px}
   nav button.active{color:#fff;background:#4a4a58;border-left-color:var(--yellow);font-weight:600}
-  nav .badge{float:right;background:var(--red);color:#fff;border-radius:10px;padding:0 7px;font-size:11px;line-height:18px}
+  nav .badge{margin-left:auto;background:var(--red);color:#fff;border-radius:10px;padding:0 7px;font-size:11px;line-height:18px;transition:transform .3s}
+  nav .badge.bump{animation:pop .4s}
   nav hr{border:0;border-top:1px solid #55556a;margin:10px 18px}
-  main{flex:1;padding:24px 32px;max-width:1350px}
-  h1{font-size:22px;margin:0 0 4px}
+  main{flex:1;padding:24px 32px 60px;max-width:1350px;min-width:0}
+  h1{font-size:24px;margin:0 0 4px;letter-spacing:-.2px}
   .sub{color:var(--muted);margin-bottom:20px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:18px 20px;margin-bottom:18px}
-  .card h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;margin:0 0 12px;color:var(--muted)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px 20px;margin-bottom:18px;box-shadow:var(--shadow);transition:box-shadow .25s,transform .25s}
+  .card.lift:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+  .card h2{font-size:12px;text-transform:uppercase;letter-spacing:1px;margin:0 0 14px;color:var(--muted)}
   .grid{display:grid;gap:16px}
-  .g4{grid-template-columns:repeat(4,1fr)} .g2{grid-template-columns:1fr 1fr} .g3{grid-template-columns:repeat(3,1fr)}
-  .kpi{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--ink);padding:14px 16px}
-  .kpi .v{font-size:30px;font-weight:700}
+  .g4{grid-template-columns:repeat(4,1fr)} .g2{grid-template-columns:1fr 1fr} .g21{grid-template-columns:2fr 1fr}
+  .kpi{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--ink);border-radius:6px;padding:14px 16px;box-shadow:var(--shadow);transition:transform .25s,box-shadow .25s}
+  .kpi:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+  .kpi .v{font-size:32px;font-weight:700;font-variant-numeric:tabular-nums}
   .kpi .l{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
   .kpi.pass{border-top-color:var(--green)} .kpi.fail{border-top-color:var(--red)} .kpi.warn{border-top-color:var(--amber)}
+  .small{font-size:12px;color:var(--muted)}
+  .hidden{display:none!important}
+
+  /* ---------- Tables ---------- */
+  .tablewrap{max-height:560px;overflow:auto;border-radius:6px}
   table{width:100%;border-collapse:collapse}
-  th{background:var(--ink);color:#fff;text-align:left;padding:9px 10px;font-size:12px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
-  td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-  tr:hover td{background:#fafaf0}
+  th{background:var(--ink);color:#fff;text-align:left;padding:10px;font-size:12px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;position:sticky;top:0;z-index:2}
+  th.sortable{cursor:pointer;user-select:none} th.sortable:hover{background:#44445a}
+  th .ar{color:var(--yellow);margin-left:4px;font-size:10px}
+  td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+  tbody tr{transition:background .15s}
+  tbody tr:hover td{background:#fbfae9}
+  tbody tr.click{cursor:pointer}
+  .stagger tbody tr{animation:rowIn .35s var(--ease) both;animation-delay:calc(var(--i,0)*18ms)}
+  td.link{color:var(--ink);font-weight:600;cursor:pointer;text-decoration:underline;text-decoration-color:var(--yellow);text-underline-offset:3px;text-decoration-thickness:2px}
   .pill{display:inline-block;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:700;white-space:nowrap}
   .p-pass{background:#e6f2cf;color:#4a6e0a} .p-late{background:#fff0cc;color:#8a5600}
   .p-active{background:#fbd9de;color:#9a0a22} .p-na{background:#e8e8ee;color:#555} .p-pend{background:#dde8f7;color:#25508a}
-  .sys{font-weight:700;font-size:12px;padding:2px 7px;border:1px solid var(--line);border-radius:2px;background:#fafafa}
-  .toolbar{display:flex;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
-  .btn{background:var(--yellow);color:var(--ink);border:0;padding:9px 18px;font-weight:700;cursor:pointer;border-radius:2px;font-size:13px}
-  .btn:hover{filter:brightness(.95)} .btn.sec{background:#fff;border:1px solid var(--ink)} .btn:disabled{opacity:.45;cursor:not-allowed}
-  input,select,textarea{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:2px;background:#fff}
+  .sys{font-weight:700;font-size:12px;padding:2px 7px;border:1px solid var(--line);border-radius:3px;background:#fafafa}
+
+  /* ---------- Controls ---------- */
+  .toolbar{display:flex;gap:16px;align-items:flex-end;margin-bottom:6px;flex-wrap:wrap}
+  .btn{background:var(--yellow);color:var(--ink);border:0;padding:10px 20px;font-weight:700;cursor:pointer;border-radius:4px;font-size:13px;transition:transform .12s,box-shadow .2s,filter .2s;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+  .btn:hover{box-shadow:0 4px 12px rgba(255,230,0,.5);filter:brightness(.97)} .btn:active{transform:scale(.96)}
+  .btn.sec{background:#fff;border:1px solid var(--ink);box-shadow:none} .btn.sec:hover{background:#f6f6f8;box-shadow:var(--shadow)}
+  .btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+  .btn .sp{display:inline-block;width:12px;height:12px;border:2px solid var(--ink);border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px;margin-right:6px}
+  input,select,textarea{padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:#fff;transition:border-color .2s,box-shadow .2s}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(255,230,0,.55)}
   textarea{width:100%;min-height:70px}
-  label{font-size:12px;color:var(--muted);display:block;margin-bottom:3px}
+  label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
+  .seg{display:inline-flex;background:#ececf0;border-radius:6px;padding:3px;position:relative}
+  .seg button{border:0;background:none;padding:7px 14px;cursor:pointer;border-radius:4px;font-size:13px;color:var(--muted);transition:background .2s,color .2s,box-shadow .2s}
+  .seg button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+  .slider{display:flex;align-items:center;gap:10px}
+  input[type=range]{padding:0;border:0;width:150px;accent-color:var(--ink);box-shadow:none}
+  .slider output{font-weight:700;min-width:70px;font-variant-numeric:tabular-nums}
+
+  /* ---------- Run panel ---------- */
+  .progress{height:6px;background:#ececf0;border-radius:3px;overflow:hidden;margin-bottom:12px}
+  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--yellow),var(--green));transition:width .35s var(--ease)}
   .steps{list-style:none;padding:0;margin:0}
-  .steps li{padding:9px 0;border-bottom:1px solid var(--line);display:flex;gap:10px}
-  .steps .n{background:var(--green);color:#fff;width:22px;height:22px;border-radius:50%;text-align:center;font-size:12px;line-height:22px;flex-shrink:0}
-  .concl{border-left:6px solid var(--red);padding:10px 16px;background:#fdf3f4;font-weight:600}
+  .steps li{padding:9px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;animation:fadeUp .3s var(--ease) both}
+  .steps .n{background:var(--green);color:#fff;width:22px;height:22px;border-radius:50%;text-align:center;font-size:12px;line-height:22px;flex-shrink:0;animation:pop .35s}
+  .steps .n.spin{background:none;border:2px solid var(--ink);border-right-color:transparent;animation:spin .7s linear infinite;width:20px;height:20px;line-height:0;font-size:0}
+  .skel{height:14px;border-radius:4px;background:linear-gradient(90deg,#ececf0 25%,#f7f7fa 50%,#ececf0 75%);background-size:400px 100%;animation:shimmer 1.2s infinite linear;margin:8px 0}
+
+  /* ---------- Widgets ---------- */
+  .bars{display:flex;align-items:flex-end;gap:10px;height:190px;padding-top:20px}
+  .bars .b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:6px}
+  .bars .col{width:100%;border-radius:4px 4px 0 0;height:0;transition:height .9s var(--ease);cursor:default;position:relative;min-height:2px}
+  .bars .col:hover{filter:brightness(1.1)}
+  .bars .n{font-weight:700;font-size:12px} .bars .t{font-size:11px;color:var(--muted)}
+  .donutwrap{display:flex;align-items:center;gap:18px}
+  .donut{position:relative;width:170px;height:170px;flex-shrink:0}
+  .donut svg{width:100%;height:100%}
+  .donut circle.seg{transition:stroke-dasharray 1s var(--ease)}
+  .donut .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .donut .mid b{font-size:28px;font-variant-numeric:tabular-nums}
+  .legend div{display:flex;align-items:center;gap:8px;font-size:12.5px;margin:6px 0}
+  .legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+  .srow{display:grid;grid-template-columns:100px 1fr 190px;align-items:center;gap:14px;margin:12px 0}
+  .stack{display:flex;height:16px;border-radius:8px;overflow:hidden;background:#ececf0}
+  .stack span{display:block;height:100%;width:0;transition:width .9s var(--ease)}
+  .concl{border-left:6px solid var(--red);padding:12px 16px;background:#fdf3f4;font-weight:600;border-radius:0 4px 4px 0}
   .concl.ok{border-left-color:var(--green);background:#f3f9e8}
   dl{display:grid;grid-template-columns:170px 1fr;margin:0;gap:6px 12px} dt{color:var(--muted)} dd{margin:0}
-  .small{font-size:12px;color:var(--muted)}
-  .hidden{display:none}
-  .bar-label{font-size:11px;fill:#6b6b78}
   .flow{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
-  .flow .box{flex:1;min-width:150px;background:#fafafa;border:1px solid var(--line);border-top:4px solid var(--ink);padding:12px;font-size:13px}
+  .flow .box{flex:1;min-width:150px;background:#fafafa;border:1px solid var(--line);border-top:4px solid var(--ink);border-radius:4px;padding:12px;font-size:13px;transition:transform .2s,box-shadow .2s}
+  .flow .box:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
   .flow .box b{display:block;margin-bottom:4px}
   .flow .arrow{align-self:center;font-size:22px;color:var(--muted)}
   .big{font-size:26px;font-weight:700}
-  pre{background:var(--ink);color:#e8e8ee;padding:14px;border-radius:3px;overflow:auto;font-size:12.5px;line-height:1.5;margin:0}
+  pre{background:var(--ink);color:#e8e8ee;padding:14px;border-radius:6px;overflow:auto;font-size:12.5px;line-height:1.5;margin:0}
   pre .k{color:var(--yellow)}
-  .sign{border:1px dashed var(--line);padding:14px;border-radius:3px}
-  .sign .who{font-weight:700} .sign.done{border:1px solid var(--green);background:#f3f9e8}
-  @media print{header,nav,.toolbar,.btn{display:none!important} main{max-width:none}}
+  .sign{border:1px dashed var(--line);padding:16px;border-radius:6px;transition:background .3s,border-color .3s}
+  .sign .who{font-weight:700;font-size:16px} .sign.done{border:1px solid var(--green);background:#f3f9e8}
+  .sign .tick{display:inline-block;background:var(--green);color:#fff;width:22px;height:22px;border-radius:50%;text-align:center;line-height:22px;margin-right:8px;animation:pop .45s}
+  .phase{border:1px solid var(--line);border-top:5px solid var(--line);padding:12px 14px;border-radius:4px}
+
+  /* ---------- Drawer, toast, tooltip ---------- */
+  #scrim{position:fixed;inset:0;background:rgba(30,30,45,.45);opacity:0;pointer-events:none;transition:opacity .3s;z-index:40}
+  #scrim.on{opacity:1;pointer-events:auto}
+  #drawer{position:fixed;top:0;right:0;bottom:0;width:430px;background:#fff;box-shadow:var(--shadow-lg);transform:translateX(105%);transition:transform .38s var(--ease);z-index:50;display:flex;flex-direction:column}
+  #drawer.on{transform:none}
+  #drawer .dh{background:var(--ink);color:#fff;padding:20px 22px;border-bottom:4px solid var(--yellow)}
+  #drawer .dh h3{margin:0;font-size:19px} #drawer .dh .small{color:#b9b9c4}
+  #drawer .db{padding:20px 22px;overflow:auto;flex:1}
+  #drawer .x{position:absolute;top:14px;right:16px;background:none;border:0;color:#fff;font-size:22px;cursor:pointer}
+  .tl{position:relative;margin:18px 0 8px 10px;padding-left:26px;border-left:2px solid var(--line)}
+  .tl .ev{position:relative;margin-bottom:24px;animation:fadeUp .4s var(--ease) both}
+  .tl .ev:nth-child(2){animation-delay:.1s}.tl .ev:nth-child(3){animation-delay:.2s}
+  .tl .ev::before{content:"";position:absolute;left:-35px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--ink)}
+  .tl .ev.ok::before{border-color:var(--green);background:var(--green)}
+  .tl .ev.bad::before{border-color:var(--red);background:var(--red)}
+  .tl .ev.warn::before{border-color:var(--blue);background:var(--blue)}
+  .tl .ev b{display:block} .tl .ev .small{margin-top:2px}
+  #toasts{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:10px;z-index:60}
+  .toast{background:var(--ink);color:#fff;padding:12px 16px 12px 14px;border-radius:6px;border-left:5px solid var(--yellow);box-shadow:var(--shadow-lg);font-size:13px;animation:fadeUp .35s var(--ease) both;transition:opacity .3s,transform .3s;max-width:340px}
+  .toast.ok{border-left-color:var(--green)} .toast.bad{border-left-color:var(--red)}
+  .toast.out{opacity:0;transform:translateX(30px)}
+  #tip{position:fixed;background:var(--ink);color:#fff;font-size:12px;padding:6px 10px;border-radius:4px;pointer-events:none;opacity:0;transition:opacity .15s;z-index:70;max-width:260px}
+  @media print{header,nav,.toolbar,.btn,#toasts,#drawer,#scrim{display:none!important} main{max-width:none} *{animation:none!important}}
 </style>
 </head>
 <body>
 <header>
   <div class="logo">AUDIT<span>.</span>AUTOMATE</div>
   <div class="crumb">Access Management &rsaquo; ITGC-AC-04 Termination Control</div>
-  <div class="right"><span>POC &bull; Mock data only</span><span id="hdrRun">Not yet run</span><a id="resetDemo">Reset demo</a></div>
+  <div class="right"><span>POC &bull; Mock data only</span><span><span class="live" id="liveDot"></span><span id="hdrRun">Not yet run</span></span><a id="resetDemo">Reset demo</a></div>
 </header>
 <div class="layout">
   <nav id="nav">
-    <button data-tab="overview" class="active">Overview</button>
-    <button data-tab="population">Population</button>
-    <button data-tab="exceptions">Exceptions <span class="badge" id="exBadge">0</span></button>
-    <button data-tab="workpaper">Workpaper &amp; Sign-off</button>
+    <button data-tab="overview" class="active"><i>&#9638;</i>Overview</button>
+    <button data-tab="population"><i>&#9776;</i>Population</button>
+    <button data-tab="exceptions"><i>&#9888;</i>Exceptions <span class="badge" id="exBadge">0</span></button>
+    <button data-tab="workpaper"><i>&#9998;</i>Workpaper &amp; Sign-off</button>
     <hr>
-    <button data-tab="approach">Approach &amp; Value</button>
+    <button data-tab="approach"><i>&#9672;</i>Approach &amp; Value</button>
   </nav>
   <main>
     <!-- OVERVIEW -->
@@ -97,27 +193,31 @@
           <div><label>Period start</label><input type="date" id="pStart" value="2026-06-01"></div>
           <div><label>Period end</label><input type="date" id="pEnd" value="2026-11-30"></div>
           <div><label>As-of date (extract)</label><input type="date" id="asOf" value="2026-12-07"></div>
-          <div><label>SLA (business days)</label><input type="number" id="sla" value="45" min="0" max="120" style="width:80px"></div>
-          <div><label>Testing approach</label><select id="mode"><option value="full">Full population (100%)</option><option value="sample">Random sample</option></select></div>
+          <div><label>SLA (business days)</label><div class="slider"><input type="range" id="sla" min="1" max="90" value="45"><output id="slaOut">45 days</output></div></div>
+          <div><label>Testing approach</label>
+            <div class="seg" id="modeSeg"><button data-v="full" class="on">Full population</button><button data-v="sample">Random sample</button></div>
+            <input type="hidden" id="mode" value="full"></div>
           <div id="sampleBox" class="hidden"><label>Sample size</label><input type="number" id="sampleN" value="25" min="1" style="width:80px"></div>
-          <div style="align-self:end"><button class="btn" id="runBtn">&#9654; Run test</button></div>
+          <div><button class="btn" id="runBtn">&#9654; Run test</button></div>
         </div>
       </div>
 
-      <div id="results" class="hidden">
+      <div id="dash" class="hidden">
         <div class="grid g4" style="margin-bottom:18px">
           <div class="kpi"><div class="v" id="kPop">0</div><div class="l" id="kPopL">Access records tested</div></div>
           <div class="kpi pass"><div class="v" id="kPass">0</div><div class="l">Passed</div></div>
           <div class="kpi fail"><div class="v" id="kExc">0</div><div class="l">Exceptions</div></div>
           <div class="kpi warn"><div class="v" id="kRate">0%</div><div class="l">Exception rate</div></div>
         </div>
-        <div class="grid g2">
-          <div class="card"><h2>Business days from termination to access removal</h2><svg id="chart" width="100%" height="220"></svg></div>
-          <div class="card"><h2>Results by system</h2><table id="sysTable"></table>
-            <div class="small" style="margin-top:8px">Pending = still enabled but not yet past the SLA.</div></div>
+        <div class="grid g21">
+          <div class="card"><h2>Business days from termination to access removal</h2><div class="bars" id="bars"></div></div>
+          <div class="card"><h2>Outcome mix</h2><div class="donutwrap"><div class="donut" id="donut"></div><div class="legend" id="legend"></div></div></div>
         </div>
-        <div class="card"><h2>Test procedure executed</h2><ol class="steps" id="steps"></ol></div>
+        <div class="card"><h2>Results by system</h2><div id="sysRows"></div>
+          <div class="small">Pending = still enabled but not yet past the SLA. Hover a bar for detail.</div></div>
       </div>
+
+      <div id="runPanel" class="card hidden"><h2 id="runTitle">Test procedure</h2><div class="progress"><i id="prog"></i></div><ol class="steps" id="steps"></ol></div>
       <div id="noRun" class="card small">Set parameters and click <b>Run test</b> to execute the control against the Workday, AD, Salesforce and AWS extracts.</div>
 
       <div class="card">
@@ -134,21 +234,21 @@
     <!-- POPULATION -->
     <section id="tab-population" class="hidden">
       <h1>Population</h1>
-      <div class="sub">One row per terminated employee per system where they held an account.</div>
+      <div class="sub">One row per terminated employee per system where they held an account. Click a column to sort, a row for detail.</div>
       <div class="toolbar">
-        <select id="fSystem"><option value="">All systems</option><option>AD</option><option>Salesforce</option><option>AWS</option></select>
-        <select id="fResult"><option value="">All results</option><option>Pass</option><option>Exception - Late</option><option>Exception - Still Active</option><option>Pending - Within SLA</option><option>Not in sample</option></select>
-        <input id="fSearch" placeholder="Search name / ID / department" style="width:260px">
+        <div><label>System</label><select id="fSystem"><option value="">All systems</option><option>AD</option><option>Salesforce</option><option>AWS</option></select></div>
+        <div><label>Result</label><select id="fResult"><option value="">All results</option><option>Pass</option><option>Exception - Late</option><option>Exception - Still Active</option><option>Pending - Within SLA</option><option>Not in sample</option></select></div>
+        <div><label>Search</label><input id="fSearch" placeholder="Name / ID / department" style="width:240px"></div>
         <button class="btn sec" id="csvPop">Export CSV</button>
       </div>
-      <div class="card" style="padding:0;overflow:auto"><table id="popTable"></table></div>
+      <div class="card" style="padding:0"><div class="tablewrap"><table id="popTable"></table></div></div>
     </section>
 
     <!-- EXCEPTIONS -->
     <section id="tab-exceptions" class="hidden">
       <h1>Exceptions</h1>
-      <div class="sub">Review each exception, assign a status and record your rationale. Saved locally in your browser.</div>
-      <div class="card" style="padding:0;overflow:auto"><table id="exTable"></table></div>
+      <div class="sub">Review each exception, assign a status and record your rationale. Click a name for the timeline. Saved locally in your browser.</div>
+      <div class="card" style="padding:0"><div class="tablewrap"><table id="exTable"></table></div></div>
     </section>
 
     <!-- WORKPAPER -->
@@ -159,14 +259,11 @@
       <div class="card">
         <h2>Auditor conclusion</h2>
         <textarea id="concNote" placeholder="Add conclusion / management response notes..."></textarea>
-        <div class="toolbar" style="margin-top:10px"><button class="btn sec" id="csvEx">Export exceptions CSV</button><button class="btn sec" onclick="window.print()">Print / Save PDF</button></div>
+        <div class="toolbar" style="margin:10px 0 0"><button class="btn sec" id="csvEx">Export exceptions CSV</button><button class="btn sec" onclick="window.print()">Print / Save PDF</button></div>
       </div>
       <div class="card">
         <h2>Sign-off</h2>
-        <div class="grid g2">
-          <div class="sign" id="signPrep"></div>
-          <div class="sign" id="signRev"></div>
-        </div>
+        <div class="grid g2"><div class="sign" id="signPrep"></div><div class="sign" id="signRev"></div></div>
         <div class="small" style="margin-top:8px">Reviewer sign-off unlocks after preparer sign-off. Re-running the test clears sign-offs.</div>
       </div>
     </section>
@@ -175,7 +272,6 @@
     <section id="tab-approach" class="hidden">
       <h1>Approach &amp; Value</h1>
       <div class="sub">Why automate this control, and how it works under the hood.</div>
-
       <div class="card">
         <h2>For leadership: what changes</h2>
         <div class="grid g4">
@@ -186,7 +282,6 @@
         </div>
         <div class="small" style="margin-top:12px">Figures are illustrative. Replace with your measured manual baseline before presenting.</div>
       </div>
-
       <div class="card">
         <h2>For engineering: data flow</h2>
         <div class="flow">
@@ -201,7 +296,6 @@
           <div class="box"><b>5. Workpaper</b>Summary, evidence export, preparer / reviewer sign-off.</div>
         </div>
       </div>
-
       <div class="grid g2">
         <div class="card"><h2>Test rule (as implemented in this POC)</h2>
 <pre><span class="k">for each</span> employee terminated in period:
@@ -217,17 +311,16 @@
         result = days &lt;= SLA ? <span class="k">"Pass"</span>
                              : <span class="k">"Exception - Late"</span></pre></div>
         <div class="card"><h2>Input data contract (draft)</h2>
-          <table>
-            <tr><th>Source</th><th>Fields needed</th></tr>
+          <div class="tablewrap"><table>
+            <thead><tr><th>Source</th><th>Fields needed</th></tr></thead><tbody>
             <tr><td>Workday</td><td>employee_id, name, department, termination_date</td></tr>
             <tr><td>AD</td><td>employee_id, sAMAccountName, enabled, disabled_on</td></tr>
             <tr><td>Salesforce</td><td>employee_id, username, is_active, deactivated_on</td></tr>
-            <tr><td>AWS IAM</td><td>employee_id (tag), user, console_enabled, disabled_on</td></tr>
-          </table>
+            <tr><td>AWS IAM</td><td>employee_id (tag), user, console_enabled, disabled_on</td></tr></tbody>
+          </table></div>
           <div class="small" style="margin-top:8px">Disable dates usually need audit-log sources (AD event 4725, Salesforce setup audit trail, CloudTrail). To be confirmed with the system owners.</div>
         </div>
       </div>
-
       <div class="card">
         <h2>Proposed roadmap (for discussion)</h2>
         <div class="grid g4">
@@ -241,6 +334,11 @@
   </main>
 </div>
 
+<div id="scrim"></div>
+<aside id="drawer" aria-hidden="true"></aside>
+<div id="toasts"></div>
+<div id="tip"></div>
+
 <script>
 // ---------- Helpers ----------
 function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -251,6 +349,9 @@ const addDays=(s,n)=>{const d=dt(s);d.setUTCDate(d.getUTCDate()+n);return ymd(d)
 const isWk=s=>{const g=dt(s).getUTCDay();return g!==0&&g!==6};
 function addBiz(s,n){let d=s;while(n>0){d=addDays(d,1);if(isWk(d))n--}return d}
 function bizDiff(a,b){if(b<=a)return 0;let n=0,d=a;while(d<b){d=addDays(d,1);if(isWk(d))n++}return n}   // weekdays in (a,b]; no holiday calendar
+const reduced=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const sleep=ms=>new Promise(r=>setTimeout(r,reduced?0:ms));
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
 
 // ---------- Mock data (deterministic) ----------
 const R=rng(42);
@@ -259,7 +360,7 @@ const last=["Nguyen","Smith","Patel","Garcia","Kim","Johnson","Lee","Brown","Dav
 const depts=["Finance","IT","HR","Sales","Operations","Legal","Marketing"];
 const SYSTEMS=["AD","Salesforce","AWS"];
 const ASOF_DEFAULT="2026-12-07";
-const workday=[], access=[];   // access: {id,system,account,enabled,disabledOn}
+const workday=[], access=[];
 for(let i=0;i<60;i++){
   const id="E"+(10100+i*7), nm=first[i%30]+" "+last[(i*7+3)%30];
   const term=addBiz("2026-06-01",Math.floor(R()*125));
@@ -279,10 +380,19 @@ for(let i=0;i<60;i++){
 }
 
 // ---------- State ----------
-let rows=[], ran=false, params={};
+let rows=[], ran=false, params={}, sortState={k:"term",d:1};
 const store={get:(k,d)=>JSON.parse(localStorage.getItem("ac_"+k)||d),set:(k,v)=>localStorage.setItem("ac_"+k,JSON.stringify(v))};
 let review=store.get("review","{}"), signoff=store.get("signoff","{}");
 const key=r=>r.id+"|"+r.system;
+
+// ---------- UI widgets ----------
+function toast(msg,type=""){const t=document.createElement("div");t.className="toast "+type;t.textContent=msg;$("toasts").appendChild(t);
+  setTimeout(()=>{t.classList.add("out");setTimeout(()=>t.remove(),320)},3200)}
+function countUp(el,to,suffix="",dur=900){const from=0,t0=performance.now();if(reduced||to===0){el.textContent=to+suffix;return}
+  (function f(t){const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=Math.round(from+(to-from)*e)+suffix;if(p<1)requestAnimationFrame(f)})(t0)}
+const tip=$("tip");
+document.addEventListener("mousemove",e=>{const t=e.target.closest&&e.target.closest("[data-tip]");
+  if(t){tip.textContent=t.dataset.tip;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+14,innerWidth-270)+"px";tip.style.top=(e.clientY+16)+"px"}else tip.style.opacity=0});
 
 // ---------- Test logic ----------
 function classify(w,a,asof,SLA){
@@ -291,73 +401,98 @@ function classify(w,a,asof,SLA){
   const d=bizDiff(w.term,a.disabledOn);
   return d<=SLA?{result:"Pass",days:d,note:""}:{result:"Exception - Late",days:d,note:`Disabled ${d} business days after termination (${d-SLA} past SLA)`};
 }
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function runTest(){
   params={ps:pStart.value,pe:pEnd.value,asof:asOf.value,SLA:+sla.value,mode:mode.value,n:+sampleN.value};
-  runBtn.disabled=true; results.classList.remove("hidden"); noRun.classList.add("hidden");
+  runBtn.disabled=true; runBtn.innerHTML='<span class="sp"></span>Running...'; liveDot.classList.add("run");
+  dash.classList.add("hidden"); noRun.classList.add("hidden"); runPanel.classList.remove("hidden"); runTitle.textContent="Executing test procedure";
+  steps.innerHTML=""; prog.style.width="0";
   const wmap=Object.fromEntries(workday.map(w=>[w.id,w]));
   const inPeriod=workday.filter(w=>w.term>=params.ps&&w.term<=params.pe);
   const ids=new Set(inPeriod.map(w=>w.id));
   let all=access.filter(a=>ids.has(a.id)).map(a=>{const w=wmap[a.id];
     return {id:w.id,name:w.name,dept:w.dept,term:w.term,system:a.system,account:a.account,adStatus:a.enabled?"Enabled":"Disabled",disabledOn:a.disabledOn||"-",...classify(w,a,params.asof,params.SLA)}});
   all.sort((x,y)=>x.term.localeCompare(y.term)||x.id.localeCompare(y.id)||x.system.localeCompare(y.system));
-  let sampled=new Set(all.map(key));
   if(params.mode==="sample"){const rs=rng(7),arr=all.map(key);for(let i=arr.length-1;i>0;i--){const j=Math.floor(rs()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}
-    sampled=new Set(arr.slice(0,params.n));all.forEach(r=>{if(!sampled.has(key(r))){r.result="Not in sample";r.note="Not selected for testing";}})}
+    const sampled=new Set(arr.slice(0,params.n));all.forEach(r=>{if(!sampled.has(key(r))){r.result="Not in sample";r.note="Not selected for testing";}})}
   rows=all;
-  // staged procedure log (demo effect)
   const tested=rows.filter(r=>r.result!=="Not in sample");
   const log=[`Loaded ${workday.length} Workday records; ${inPeriod.length} terminations between ${params.ps} and ${params.pe}`,
     `Loaded ${access.length} account records across AD, Salesforce and AWS; matched ${rows.length} on Employee ID`,
     `Applied SLA: access removed within ${params.SLA} business days (weekends excluded, no holiday calendar)`,
     params.mode==="sample"?`Selected random sample of ${tested.length} of ${rows.length} access records`:`Testing full population: ${rows.length} access records`,
     `Classified ${tested.length} records: ${tested.filter(r=>r.result==="Pass").length} pass, ${tested.filter(r=>r.result.startsWith("Exception")).length} exceptions, ${tested.filter(r=>r.result.startsWith("Pending")).length} pending`];
-  steps.innerHTML="";
-  for(const s of log){steps.insertAdjacentHTML("beforeend",`<li><span class="n">&#10003;</span><span>${s}</span></li>`);await sleep(280)}
-  ran=true; signoff={};store.set("signoff",signoff);
-  render(); runBtn.disabled=false;
+  for(let i=0;i<log.length;i++){
+    const li=document.createElement("li");li.innerHTML=`<span class="n spin"></span><span>${log[i]}</span>`;steps.appendChild(li);
+    await sleep(320); const n=li.querySelector(".n");n.className="n";n.innerHTML="&#10003;";prog.style.width=((i+1)/log.length*100)+"%";
+  }
+  ran=true; signoff={};store.set("signoff",signoff); review=review||{};
+  runTitle.textContent="Test procedure executed";
+  dash.classList.remove("hidden"); render();
+  runBtn.disabled=false; runBtn.innerHTML="&#9654; Run test again"; liveDot.classList.remove("run");
+  const ex=exc().length; toast(`Test complete: ${tested.length} records tested, ${ex} exception${ex===1?"":"s"}`,ex?"bad":"ok");
 }
 
 // ---------- Rendering ----------
 const pill=r=>`<span class="pill ${r==="Pass"?"p-pass":r.includes("Late")?"p-late":r.includes("Active")?"p-active":r.startsWith("Pending")?"p-pend":"p-na"}">${r}</span>`;
 const exc=()=>rows.filter(r=>r.result.startsWith("Exception"));
 const testedRows=()=>rows.filter(r=>r.result!=="Not in sample");
+const COLORS={"Pass":"#86bc25","Exception - Late":"#e08a00","Exception - Still Active":"#c8102e","Pending - Within SLA":"#3b78c4"};
 function render(){
   const ex=exc(), t=testedRows(), denom=t.filter(r=>!r.result.startsWith("Pending")).length;
   hdrRun.textContent="Last run "+new Date().toLocaleTimeString();
-  kPop.textContent=t.length; kPopL.textContent=params.mode==="sample"?`Sampled (of ${rows.length})`:"Access records tested";
-  kPass.textContent=t.filter(r=>r.result==="Pass").length; kExc.textContent=ex.length;
-  kRate.textContent=(denom?Math.round(ex.length/denom*100):0)+"%"; exBadge.textContent=ex.length;
-  sysTable.innerHTML=`<tr><th>System</th><th>Tested</th><th>Pass</th><th>Exceptions</th><th>Pending</th></tr>`+SYSTEMS.map(s=>{const x=t.filter(r=>r.system===s);
-    return `<tr><td><span class="sys">${s}</span></td><td>${x.length}</td><td>${x.filter(r=>r.result==="Pass").length}</td><td><b>${x.filter(r=>r.result.startsWith("Exception")).length}</b></td><td>${x.filter(r=>r.result.startsWith("Pending")).length}</td></tr>`}).join("");
-  drawChart(); drawPop(); drawEx(); drawWp(); drawSign();
+  kPopL.textContent=params.mode==="sample"?`Sampled (of ${rows.length})`:"Access records tested";
+  countUp(kPop,t.length); countUp(kPass,t.filter(r=>r.result==="Pass").length); countUp(kExc,ex.length);
+  countUp(kRate,denom?Math.round(ex.length/denom*100):0,"%");
+  exBadge.textContent=ex.length; exBadge.classList.remove("bump"); void exBadge.offsetWidth; exBadge.classList.add("bump");
+  drawSystems(t); drawChart(); drawDonut(t); drawPop(true); drawEx(true); drawWp(); drawSign();
+}
+function drawSystems(t){
+  sysRows.innerHTML=SYSTEMS.map(s=>{const x=t.filter(r=>r.system===s),p=x.filter(r=>r.result==="Pass").length,e=x.filter(r=>r.result.startsWith("Exception")).length,d=x.filter(r=>r.result.startsWith("Pending")).length,n=Math.max(x.length,1);
+    return `<div class="srow"><div><span class="sys">${s}</span></div>
+      <div class="stack"><span style="background:#86bc25" data-w="${p/n*100}" data-tip="${p} passed"></span><span style="background:#3b78c4" data-w="${d/n*100}" data-tip="${d} pending"></span><span style="background:#c8102e" data-w="${e/n*100}" data-tip="${e} exceptions"></span></div>
+      <div class="small"><b style="color:var(--ink)">${x.length}</b> tested &middot; <b style="color:var(--red)">${e}</b> exceptions</div></div>`}).join("");
+  setTimeout(()=>sysRows.querySelectorAll("[data-w]").forEach(el=>el.style.width=el.dataset.w+"%"),40);
 }
 function drawChart(){
-  const SLA=params.SLA;
   const b=[["0-5",0],["6-15",0],["16-30",0],["31-45",0],["46-60",0],["61+",0],["Active",0]];
   testedRows().forEach(r=>{if(r.result.startsWith("Pending"))return;const d=r.days,i=r.result.includes("Active")?6:d<=5?0:d<=15?1:d<=30?2:d<=45?3:d<=60?4:5;b[i][1]++});
-  const max=Math.max(1,...b.map(x=>x[1])),W=520,H=200,bw=W/b.length;
-  chart.setAttribute("viewBox",`0 0 ${W} 220`);
-  chart.innerHTML=b.map((x,i)=>{const h=x[1]/max*(H-50),c=i<=3?"#86bc25":i===6?"#c8102e":"#e08a00";
-    return `<rect x="${i*bw+12}" y="${H-25-h}" width="${bw-24}" height="${h}" fill="${c}"/><text x="${i*bw+bw/2}" y="${H-8}" text-anchor="middle" class="bar-label">${x[0]}</text><text x="${i*bw+bw/2}" y="${H-30-h}" text-anchor="middle" font-size="12" font-weight="700">${x[1]}</text>`}).join("")+
-    `<text x="${W}" y="12" text-anchor="end" class="bar-label">Bars 0-45 are within the default SLA; "Active" = still enabled past SLA</text>`;
+  const max=Math.max(1,...b.map(x=>x[1]));
+  bars.innerHTML=b.map((x,i)=>{const c=i<=3?"#86bc25":i===6?"#c8102e":"#e08a00";
+    return `<div class="b"><span class="n">${x[1]}</span><div class="col" style="background:${c}" data-h="${x[1]/max*100}" data-tip="${x[1]} access record(s): ${x[0]} business days${i===6?" (still enabled past SLA)":""}"></div><span class="t">${x[0]}</span></div>`}).join("");
+  setTimeout(()=>bars.querySelectorAll(".col").forEach((el,i)=>setTimeout(()=>el.style.height=el.dataset.h*.78+"%",i*70)),40);
 }
-function drawPop(){
+function drawDonut(t){
+  const total=t.length,C=2*Math.PI*70,cats=Object.keys(COLORS);let cum=0;
+  const segs=cats.map(c=>({c,n:t.filter(r=>r.result===c).length}));
+  donut.innerHTML=`<svg viewBox="0 0 180 180"><circle cx="90" cy="90" r="70" fill="none" stroke="#ececf0" stroke-width="20"/>`+
+    segs.map(s=>{const len=total?s.n/total*C:0,o=`<circle class="seg" cx="90" cy="90" r="70" fill="none" stroke="${COLORS[s.c]}" stroke-width="20" transform="rotate(-90 90 90)" stroke-dasharray="0 ${C}" stroke-dashoffset="${-cum}" data-len="${len}" data-c="${C}" data-tip="${s.c}: ${s.n}"/>`;cum+=len;return o}).join("")+
+    `</svg><div class="mid"><b id="dTot">0</b><span class="small">records</span></div>`;
+  countUp($("dTot"),total);
+  setTimeout(()=>donut.querySelectorAll("circle.seg").forEach(el=>el.setAttribute("stroke-dasharray",`${el.dataset.len} ${el.dataset.c-el.dataset.len}`)),60);
+  legend.innerHTML=segs.map(s=>`<div><i style="background:${COLORS[s.c]}"></i>${s.c} <b>${s.n}</b></div>`).join("");
+}
+const POPCOLS=[["id","Emp ID"],["name","Name"],["dept","Dept"],["term","Term date"],["system","System"],["account","Account"],["adStatus","Status"],["disabledOn","Disabled on"],["days","Bus. days"],["result","Result"]];
+function drawPop(animate){
   const s=fSystem.value,f=fResult.value,q=fSearch.value.toLowerCase();
-  const data=rows.filter(r=>(!s||r.system===s)&&(!f||r.result===f)&&(!q||(r.name+r.id+r.dept).toLowerCase().includes(q)));
-  popTable.innerHTML=`<tr><th>Emp ID</th><th>Name</th><th>Dept</th><th>Term date (Workday)</th><th>System</th><th>Account</th><th>Status</th><th>Disabled on</th><th>Bus. days</th><th>Result</th></tr>`+
-    (data.map(r=>`<tr><td>${r.id}</td><td>${r.name}</td><td>${r.dept}</td><td>${r.term}</td><td><span class="sys">${r.system}</span></td><td>${r.account}</td><td>${r.adStatus}</td><td>${r.disabledOn}</td><td>${r.days??"-"}</td><td>${pill(r.result)}</td></tr>`).join("")||`<tr><td colspan="10" class="small">No records. Run the test first.</td></tr>`);
+  let data=rows.filter(r=>(!s||r.system===s)&&(!f||r.result===f)&&(!q||(r.name+r.id+r.dept).toLowerCase().includes(q)));
+  const k=sortState.k,d=sortState.d;
+  data=[...data].sort((a,b)=>{const x=a[k],y=b[k];return (typeof x==="number"&&typeof y==="number"?x-y:String(x).localeCompare(String(y)))*d});
+  popTable.className=animate?"stagger":"";
+  popTable.innerHTML=`<thead><tr>${POPCOLS.map(([c,l])=>`<th class="sortable" data-sort="${c}">${l}${sortState.k===c?`<span class="ar">${sortState.d>0?"&#9650;":"&#9660;"}</span>`:""}</th>`).join("")}</tr></thead><tbody>`+
+    (data.map((r,i)=>`<tr class="click" data-k="${key(r)}" style="--i:${Math.min(i,24)}"><td>${r.id}</td><td>${r.name}</td><td>${r.dept}</td><td>${r.term}</td><td><span class="sys">${r.system}</span></td><td>${r.account}</td><td>${r.adStatus}</td><td>${r.disabledOn}</td><td>${r.days??"-"}</td><td>${pill(r.result)}</td></tr>`).join("")||`<tr><td colspan="10" class="small">No records. Run the test first.</td></tr>`)+"</tbody>";
+  popTable.querySelectorAll("th.sortable").forEach(th=>th.onclick=()=>{const c=th.dataset.sort;sortState=sortState.k===c?{k:c,d:-sortState.d}:{k:c,d:1};drawPop(false)});
 }
-function drawEx(){
+function drawEx(animate){
   const ex=exc();
-  exTable.innerHTML=`<tr><th>Emp ID</th><th>Name</th><th>Term date</th><th>System</th><th>Result</th><th>Detail</th><th>Status</th><th>Reviewer comment</th></tr>`+
-   (ex.map(r=>{const k=key(r),v=review[k]||{status:"Open",note:""};
-    return `<tr><td>${r.id}</td><td>${r.name}<div class="small">${r.dept}</div></td><td>${r.term}</td><td><span class="sys">${r.system}</span></td><td>${pill(r.result)}</td><td>${r.note}</td>
+  exTable.className=animate?"stagger":"";
+  exTable.innerHTML=`<thead><tr><th>Emp ID</th><th>Name</th><th>Term date</th><th>System</th><th>Result</th><th>Detail</th><th>Status</th><th>Reviewer comment</th></tr></thead><tbody>`+
+   (ex.map((r,i)=>{const k=key(r),v=review[k]||{status:"Open",note:""};
+    return `<tr style="--i:${Math.min(i,24)}"><td>${r.id}</td><td class="link" data-k="${k}">${r.name}<div class="small" style="font-weight:400">${r.dept}</div></td><td>${r.term}</td><td><span class="sys">${r.system}</span></td><td>${pill(r.result)}</td><td>${r.note}</td>
      <td><select data-k="${k}" class="st">${["Open","Under review","Resolved","Accepted risk"].map(s=>`<option ${s===v.status?"selected":""}>${s}</option>`).join("")}</select></td>
-     <td><input data-k="${k}" class="nt" value="${v.note.replace(/"/g,"&quot;")}" placeholder="Add comment" style="width:100%"></td></tr>`}).join("")||`<tr><td colspan="8" class="small">No exceptions. Run the test first.</td></tr>`);
-  document.querySelectorAll(".st,.nt").forEach(el=>el.onchange=()=>{
+     <td><input data-k="${k}" class="nt" value="${esc(v.note)}" placeholder="Add comment" style="width:100%"></td></tr>`}).join("")||`<tr><td colspan="8" class="small">No exceptions. Run the test first.</td></tr>`)+"</tbody>";
+  exTable.querySelectorAll(".st,.nt").forEach(el=>el.onchange=()=>{
     const k=el.dataset.k;review[k]=review[k]||{status:"Open",note:""};
-    el.classList.contains("st")?review[k].status=el.value:review[k].note=el.value;store.set("review",review);drawWp()});
+    el.classList.contains("st")?review[k].status=el.value:review[k].note=el.value;store.set("review",review);drawWp();toast("Review saved","ok")});
 }
 function drawWp(){
   if(!ran){wp.innerHTML='<span class="small">Run the test to populate.</span>';return}
@@ -376,29 +511,56 @@ function drawWp(){
 function drawSign(){
   const mk=(role,el,locked)=>{const s=signoff[role];
     el.className="sign"+(s?" done":"");
-    el.innerHTML=`<div class="small">${role==="prep"?"Prepared by":"Reviewed by"}</div>`+(s?`<div class="who">${s.name}</div><div class="small">${s.at}</div>`:
-      `<input id="${role}Name" placeholder="Full name" style="width:100%;margin:6px 0" ${locked?"disabled":""}><button class="btn" id="${role}Btn" ${locked?"disabled":""}>Sign off</button>`);
+    el.innerHTML=`<div class="small">${role==="prep"?"Prepared by":"Reviewed by"}</div>`+(s?`<div class="who"><span class="tick">&#10003;</span>${esc(s.name)}</div><div class="small">${s.at}</div>`:
+      `<input id="${role}Name" placeholder="Full name" style="width:100%;margin:8px 0" ${locked?"disabled":""}><button class="btn" id="${role}Btn" ${locked?"disabled":""}>Sign off</button>`);
     if(!s&&!locked)$(role+"Btn").onclick=()=>{const n=$(role+"Name").value.trim();if(!n)return $(role+"Name").focus();
-      signoff[role]={name:n,at:new Date().toLocaleString()};store.set("signoff",signoff);drawSign()}};
+      signoff[role]={name:n,at:new Date().toLocaleString()};store.set("signoff",signoff);drawSign();toast(`${role==="prep"?"Preparer":"Reviewer"} sign-off recorded`,"ok")}};
   mk("prep",signPrep,!ran); mk("rev",signRev,!ran||!signoff.prep);
 }
+
+// ---------- Drawer ----------
+function openDrawer(k){
+  const r=rows.find(x=>key(x)===k);if(!r)return;
+  const due=addBiz(r.term,params.SLA),removed=r.disabledOn!=="-";
+  const v=review[k];
+  const over=r.days-params.SLA;
+  const last=removed?{cls:over>0?"bad":"ok",t:"Access removed",d:r.disabledOn,s:over>0?`${r.days} business days after termination, ${over} past SLA`:`${r.days} business days after termination, within SLA`}
+                     :{cls:r.result.startsWith("Exception")?"bad":"warn",t:"Still enabled",d:`as of ${params.asof}`,s:r.note};
+  drawer.innerHTML=`<div class="dh"><button class="x" id="dClose">&times;</button><h3>${r.name}</h3><div class="small">${r.id} &middot; ${r.dept}</div><div style="margin-top:10px"><span class="sys" style="color:var(--ink)">${r.system}</span> ${pill(r.result)}</div></div>
+    <div class="db"><h2 class="small" style="text-transform:uppercase;letter-spacing:1px;margin:0">Timeline</h2>
+      <div class="tl"><div class="ev"><b>Terminated in Workday</b><div class="small">${r.term}</div></div>
+        <div class="ev warn"><b>SLA deadline (${params.SLA} business days)</b><div class="small">${due}</div></div>
+        <div class="ev ${last.cls}"><b>${last.t}</b><div class="small">${last.d}</div><div class="small">${last.s}</div></div></div>
+      <dl style="grid-template-columns:120px 1fr;margin-top:10px"><dt>Account</dt><dd>${r.account}</dd><dt>System</dt><dd>${r.system}</dd>
+        ${v?`<dt>Review status</dt><dd>${v.status}</dd><dt>Comment</dt><dd>${esc(v.note)||"-"}</dd>`:""}</dl></div>`;
+  drawer.classList.add("on");scrim.classList.add("on");$("dClose").onclick=closeDrawer;
+}
+function closeDrawer(){drawer.classList.remove("on");scrim.classList.remove("on")}
+scrim.onclick=closeDrawer; addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer()});
+popTable.addEventListener("click",e=>{if(e.target.closest("th"))return;const tr=e.target.closest("tr[data-k]");if(tr)openDrawer(tr.dataset.k)});
+exTable.addEventListener("click",e=>{const td=e.target.closest("td.link");if(td)openDrawer(td.dataset.k)});
+
+// ---------- Export ----------
 function csv(name,data){
   const cols=["id","name","dept","term","system","account","adStatus","disabledOn","days","result","note"];
   const t=[cols.join(",")].concat(data.map(r=>cols.map(c=>`"${String(r[c]??"").replace(/"/g,'""')}"`).join(","))).join("\n");
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download=name;a.click();
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download=name;a.click();toast(`Exported ${name}`,"ok");
 }
 
 // ---------- Wiring ----------
-runBtn.onclick=runTest; fSystem.onchange=fResult.onchange=fSearch.oninput=drawPop;
-mode.onchange=()=>sampleBox.classList.toggle("hidden",mode.value!=="sample");
+runBtn.onclick=runTest; fSystem.onchange=fResult.onchange=fSearch.oninput=()=>drawPop(false);
+sla.oninput=()=>slaOut.textContent=sla.value+" days";
+modeSeg.querySelectorAll("button").forEach(b=>b.onclick=()=>{modeSeg.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));mode.value=b.dataset.v;sampleBox.classList.toggle("hidden",mode.value!=="sample")});
 csvPop.onclick=()=>csv("population.csv",rows); csvEx.onclick=()=>csv("exceptions.csv",exc());
 concNote.value=localStorage.getItem("ac_conc")||""; concNote.oninput=()=>localStorage.setItem("ac_conc",concNote.value);
 resetDemo.onclick=()=>{Object.keys(localStorage).filter(k=>k.startsWith("ac_")).forEach(k=>localStorage.removeItem(k));location.reload()};
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));
   ["overview","population","exceptions","workpaper","approach"].forEach(t=>$("tab-"+t).classList.toggle("hidden",t!==b.dataset.tab));
+  if(ran){if(b.dataset.tab==="population")drawPop(true);if(b.dataset.tab==="exceptions")drawEx(true)}
+  closeDrawer();
 });
-drawPop(); drawEx(); drawWp(); drawSign();
+drawPop(false); drawEx(false); drawWp(); drawSign();
 </script>
 </body>
 </html>

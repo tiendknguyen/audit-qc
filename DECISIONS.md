@@ -22,6 +22,9 @@ Status: **Confirmed** = decided by you. **Assumed** = my default, change any tim
 | 16 | 2026-12-07 | Purpose: demo to **leadership and engineering**. Added an "Approach & Value" tab (value tiles, data flow, rule pseudocode, data contract, roadmap), a staged run log, and a "Reset demo" link | Your requirement | Confirmed |
 | 17 | 2026-12-07 | Value figures on the Approach tab are illustrative, not measured | Avoid presenting invented numbers as fact; replace with your baseline | Assumed |
 | 18 | 2026-12-07 | Exception status/comments, conclusion and sign-offs saved in browser `localStorage`; exports are CSV and print-to-PDF | Workflow feel without a backend | Assumed |
+| 19 | 2026-12-07 | `slides.html`: two slides in the same visual style. Slide 1 leadership (high level), slide 2 engineering (detailed target architecture). Arrow keys to navigate, P to print/save PDF | Your requirement | Confirmed |
+| 20 | 2026-12-07 | Leadership slide uses qualitative outcomes only (no invented savings numbers) and ends with a pilot ask; engineering slide marks which parts the POC already demonstrates | Avoid unvalidated claims | Assumed |
+| 21 | 2026-12-07 | UI upgrade in `index.html`: animations and component-style widgets (count-up KPIs, donut, animated bars/stacked bars, segmented toggle, slider, toasts, detail drawer with timeline, sortable tables), kept as **vanilla JS in one file** rather than React | Your request. Vanilla keeps it offline-safe with no CDN or build step; can convert to React + Vite later if wanted | Assumed |
 
 ## Open questions / next iterations
 - Your measured manual baseline (hours, sample size) for the leadership slide.
