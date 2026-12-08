@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Automation | Termination Control (ITGC-AC-04)</title>
+<style>
+  :root{
+    --ink:#2e2e38; --ink2:#3d3d4a; --yellow:#ffe600; --green:#86bc25; --red:#c8102e; --amber:#e08a00;
+    --bg:#f3f3f5; --card:#fff; --line:#dcdce1; --muted:#6b6b78;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+  header{background:var(--ink);color:#fff;display:flex;align-items:center;padding:0 24px;height:56px;border-bottom:4px solid var(--yellow)}
+  .logo{font-weight:800;letter-spacing:.5px;margin-right:28px}
+  .logo span{color:var(--yellow)}
+  header .crumb{color:#b9b9c4;font-size:13px}
+  header .right{margin-left:auto;font-size:12px;color:#b9b9c4;display:flex;gap:16px;align-items:center}
+  header .right a{color:var(--yellow);cursor:pointer;text-decoration:underline}
+  .layout{display:flex;min-height:calc(100vh - 60px)}
+  nav{width:210px;background:var(--ink2);padding-top:12px;flex-shrink:0}
+  nav button{display:block;width:100%;text-align:left;background:none;border:0;color:#d4d4dc;padding:12px 22px;font-size:14px;cursor:pointer;border-left:4px solid transparent}
+  nav button:hover{background:#4a4a58}
+  nav button.active{color:#fff;background:#4a4a58;border-left-color:var(--yellow);font-weight:600}
+  nav .badge{float:right;background:var(--red);color:#fff;border-radius:10px;padding:0 7px;font-size:11px;line-height:18px}
+  nav hr{border:0;border-top:1px solid #55556a;margin:10px 18px}
+  main{flex:1;padding:24px 32px;max-width:1350px}
+  h1{font-size:22px;margin:0 0 4px}
+  .sub{color:var(--muted);margin-bottom:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:18px 20px;margin-bottom:18px}
+  .card h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;margin:0 0 12px;color:var(--muted)}
+  .grid{display:grid;gap:16px}
+  .g4{grid-template-columns:repeat(4,1fr)} .g2{grid-template-columns:1fr 1fr} .g3{grid-template-columns:repeat(3,1fr)}
+  .kpi{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--ink);padding:14px 16px}
+  .kpi .v{font-size:30px;font-weight:700}
+  .kpi .l{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+  .kpi.pass{border-top-color:var(--green)} .kpi.fail{border-top-color:var(--red)} .kpi.warn{border-top-color:var(--amber)}
+  table{width:100%;border-collapse:collapse}
+  th{background:var(--ink);color:#fff;text-align:left;padding:9px 10px;font-size:12px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+  td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:hover td{background:#fafaf0}
+  .pill{display:inline-block;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:700;white-space:nowrap}
+  .p-pass{background:#e6f2cf;color:#4a6e0a} .p-late{background:#fff0cc;color:#8a5600}
+  .p-active{background:#fbd9de;color:#9a0a22} .p-na{background:#e8e8ee;color:#555} .p-pend{background:#dde8f7;color:#25508a}
+  .sys{font-weight:700;font-size:12px;padding:2px 7px;border:1px solid var(--line);border-radius:2px;background:#fafafa}
+  .toolbar{display:flex;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+  .btn{background:var(--yellow);color:var(--ink);border:0;padding:9px 18px;font-weight:700;cursor:pointer;border-radius:2px;font-size:13px}
+  .btn:hover{filter:brightness(.95)} .btn.sec{background:#fff;border:1px solid var(--ink)} .btn:disabled{opacity:.45;cursor:not-allowed}
+  input,select,textarea{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:2px;background:#fff}
+  textarea{width:100%;min-height:70px}
+  label{font-size:12px;color:var(--muted);display:block;margin-bottom:3px}
+  .steps{list-style:none;padding:0;margin:0}
+  .steps li{padding:9px 0;border-bottom:1px solid var(--line);display:flex;gap:10px}
+  .steps .n{background:var(--green);color:#fff;width:22px;height:22px;border-radius:50%;text-align:center;font-size:12px;line-height:22px;flex-shrink:0}
+  .concl{border-left:6px solid var(--red);padding:10px 16px;background:#fdf3f4;font-weight:600}
+  .concl.ok{border-left-color:var(--green);background:#f3f9e8}
+  dl{display:grid;grid-template-columns:170px 1fr;margin:0;gap:6px 12px} dt{color:var(--muted)} dd{margin:0}
+  .small{font-size:12px;color:var(--muted)}
+  .hidden{display:none}
+  .bar-label{font-size:11px;fill:#6b6b78}
+  .flow{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
+  .flow .box{flex:1;min-width:150px;background:#fafafa;border:1px solid var(--line);border-top:4px solid var(--ink);padding:12px;font-size:13px}
+  .flow .box b{display:block;margin-bottom:4px}
+  .flow .arrow{align-self:center;font-size:22px;color:var(--muted)}
+  .big{font-size:26px;font-weight:700}
+  pre{background:var(--ink);color:#e8e8ee;padding:14px;border-radius:3px;overflow:auto;font-size:12.5px;line-height:1.5;margin:0}
+  pre .k{color:var(--yellow)}
+  .sign{border:1px dashed var(--line);padding:14px;border-radius:3px}
+  .sign .who{font-weight:700} .sign.done{border:1px solid var(--green);background:#f3f9e8}
+  @media print{header,nav,.toolbar,.btn{display:none!important} main{max-width:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">AUDIT<span>.</span>AUTOMATE</div>
+  <div class="crumb">Access Management &rsaquo; ITGC-AC-04 Termination Control</div>
+  <div class="right"><span>POC &bull; Mock data only</span><span id="hdrRun">Not yet run</span><a id="resetDemo">Reset demo</a></div>
+</header>
+<div class="layout">
+  <nav id="nav">
+    <button data-tab="overview" class="active">Overview</button>
+    <button data-tab="population">Population</button>
+    <button data-tab="exceptions">Exceptions <span class="badge" id="exBadge">0</span></button>
+    <button data-tab="workpaper">Workpaper &amp; Sign-off</button>
+    <hr>
+    <button data-tab="approach">Approach &amp; Value</button>
+  </nav>
+  <main>
+    <!-- OVERVIEW -->
+    <section id="tab-overview">
+      <h1>Terminated User Access Removal</h1>
+      <div class="sub">Control ITGC-AC-04 &mdash; Access to Active Directory, Salesforce and AWS is removed within the SLA after the Workday termination date.</div>
+
+      <div class="card">
+        <h2>Test parameters</h2>
+        <div class="toolbar">
+          <div><label>Period start</label><input type="date" id="pStart" value="2026-06-01"></div>
+          <div><label>Period end</label><input type="date" id="pEnd" value="2026-11-30"></div>
+          <div><label>As-of date (extract)</label><input type="date" id="asOf" value="2026-12-07"></div>
+          <div><label>SLA (business days)</label><input type="number" id="sla" value="45" min="0" max="120" style="width:80px"></div>
+          <div><label>Testing approach</label><select id="mode"><option value="full">Full population (100%)</option><option value="sample">Random sample</option></select></div>
+          <div id="sampleBox" class="hidden"><label>Sample size</label><input type="number" id="sampleN" value="25" min="1" style="width:80px"></div>
+          <div style="align-self:end"><button class="btn" id="runBtn">&#9654; Run test</button></div>
+        </div>
+      </div>
+
+      <div id="results" class="hidden">
+        <div class="grid g4" style="margin-bottom:18px">
+          <div class="kpi"><div class="v" id="kPop">0</div><div class="l" id="kPopL">Access records tested</div></div>
+          <div class="kpi pass"><div class="v" id="kPass">0</div><div class="l">Passed</div></div>
+          <div class="kpi fail"><div class="v" id="kExc">0</div><div class="l">Exceptions</div></div>
+          <div class="kpi warn"><div class="v" id="kRate">0%</div><div class="l">Exception rate</div></div>
+        </div>
+        <div class="grid g2">
+          <div class="card"><h2>Business days from termination to access removal</h2><svg id="chart" width="100%" height="220"></svg></div>
+          <div class="card"><h2>Results by system</h2><table id="sysTable"></table>
+            <div class="small" style="margin-top:8px">Pending = still enabled but not yet past the SLA.</div></div>
+        </div>
+        <div class="card"><h2>Test procedure executed</h2><ol class="steps" id="steps"></ol></div>
+      </div>
+      <div id="noRun" class="card small">Set parameters and click <b>Run test</b> to execute the control against the Workday, AD, Salesforce and AWS extracts.</div>
+
+      <div class="card">
+        <h2>Control description</h2>
+        <dl>
+          <dt>Objective</dt><dd>Access of terminated employees is removed timely to prevent unauthorized access.</dd>
+          <dt>Sources</dt><dd>Workday (terminations), Active Directory, Salesforce, AWS IAM. All mock data in this POC.</dd>
+          <dt>Test attribute</dt><dd>Account disabled within the SLA (business days) of the Workday termination date, in every system where the person had access.</dd>
+          <dt>Approach</dt><dd>Full population by default; random sample optional. Match on Employee ID.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <!-- POPULATION -->
+    <section id="tab-population" class="hidden">
+      <h1>Population</h1>
+      <div class="sub">One row per terminated employee per system where they held an account.</div>
+      <div class="toolbar">
+        <select id="fSystem"><option value="">All systems</option><option>AD</option><option>Salesforce</option><option>AWS</option></select>
+        <select id="fResult"><option value="">All results</option><option>Pass</option><option>Exception - Late</option><option>Exception - Still Active</option><option>Pending - Within SLA</option><option>Not in sample</option></select>
+        <input id="fSearch" placeholder="Search name / ID / department" style="width:260px">
+        <button class="btn sec" id="csvPop">Export CSV</button>
+      </div>
+      <div class="card" style="padding:0;overflow:auto"><table id="popTable"></table></div>
+    </section>
+
+    <!-- EXCEPTIONS -->
+    <section id="tab-exceptions" class="hidden">
+      <h1>Exceptions</h1>
+      <div class="sub">Review each exception, assign a status and record your rationale. Saved locally in your browser.</div>
+      <div class="card" style="padding:0;overflow:auto"><table id="exTable"></table></div>
+    </section>
+
+    <!-- WORKPAPER -->
+    <section id="tab-workpaper" class="hidden">
+      <h1>Workpaper &amp; Sign-off</h1>
+      <div class="sub">Summary suitable for the audit file. Run the test first.</div>
+      <div class="card" id="wp"></div>
+      <div class="card">
+        <h2>Auditor conclusion</h2>
+        <textarea id="concNote" placeholder="Add conclusion / management response notes..."></textarea>
+        <div class="toolbar" style="margin-top:10px"><button class="btn sec" id="csvEx">Export exceptions CSV</button><button class="btn sec" onclick="window.print()">Print / Save PDF</button></div>
+      </div>
+      <div class="card">
+        <h2>Sign-off</h2>
+        <div class="grid g2">
+          <div class="sign" id="signPrep"></div>
+          <div class="sign" id="signRev"></div>
+        </div>
+        <div class="small" style="margin-top:8px">Reviewer sign-off unlocks after preparer sign-off. Re-running the test clears sign-offs.</div>
+      </div>
+    </section>
+
+    <!-- APPROACH -->
+    <section id="tab-approach" class="hidden">
+      <h1>Approach &amp; Value</h1>
+      <div class="sub">Why automate this control, and how it works under the hood.</div>
+
+      <div class="card">
+        <h2>For leadership: what changes</h2>
+        <div class="grid g4">
+          <div><div class="small">Coverage</div><div class="big">100%</div><div class="small">of terminations tested vs. a typical manual sample of 25</div></div>
+          <div><div class="small">Speed</div><div class="big">Seconds</div><div class="small">vs. days of pulling, matching and recalculating</div></div>
+          <div><div class="small">Repeatability</div><div class="big">On demand</div><div class="small">rerun monthly, quarterly or continuously</div></div>
+          <div><div class="small">Evidence</div><div class="big">Traceable</div><div class="small">every result links to source records and a sign-off</div></div>
+        </div>
+        <div class="small" style="margin-top:12px">Figures are illustrative. Replace with your measured manual baseline before presenting.</div>
+      </div>
+
+      <div class="card">
+        <h2>For engineering: data flow</h2>
+        <div class="flow">
+          <div class="box"><b>1. Sources</b>Workday terminations report<br>AD user export<br>Salesforce user export<br>AWS IAM credential report</div>
+          <div class="arrow">&rarr;</div>
+          <div class="box"><b>2. Ingest &amp; normalize</b>Read-only pulls. Common schema keyed on Employee ID.</div>
+          <div class="arrow">&rarr;</div>
+          <div class="box"><b>3. Test engine</b>Business-day SLA rule applied per employee per system.</div>
+          <div class="arrow">&rarr;</div>
+          <div class="box"><b>4. Exceptions workflow</b>Status, comments, owner.</div>
+          <div class="arrow">&rarr;</div>
+          <div class="box"><b>5. Workpaper</b>Summary, evidence export, preparer / reviewer sign-off.</div>
+        </div>
+      </div>
+
+      <div class="grid g2">
+        <div class="card"><h2>Test rule (as implemented in this POC)</h2>
+<pre><span class="k">for each</span> employee terminated in period:
+  <span class="k">for each</span> system in [AD, Salesforce, AWS]:
+    acct = lookup(system, employee_id)
+    <span class="k">if</span> acct is none:            skip (no access)
+    <span class="k">if</span> acct.enabled:
+        elapsed = bizdays(term_date, as_of)
+        result = elapsed &gt; SLA ? <span class="k">"Exception - Still Active"</span>
+                              : <span class="k">"Pending - Within SLA"</span>
+    <span class="k">else</span>:
+        days = bizdays(term_date, acct.disabled_on)
+        result = days &lt;= SLA ? <span class="k">"Pass"</span>
+                             : <span class="k">"Exception - Late"</span></pre></div>
+        <div class="card"><h2>Input data contract (draft)</h2>
+          <table>
+            <tr><th>Source</th><th>Fields needed</th></tr>
+            <tr><td>Workday</td><td>employee_id, name, department, termination_date</td></tr>
+            <tr><td>AD</td><td>employee_id, sAMAccountName, enabled, disabled_on</td></tr>
+            <tr><td>Salesforce</td><td>employee_id, username, is_active, deactivated_on</td></tr>
+            <tr><td>AWS IAM</td><td>employee_id (tag), user, console_enabled, disabled_on</td></tr>
+          </table>
+          <div class="small" style="margin-top:8px">Disable dates usually need audit-log sources (AD event 4725, Salesforce setup audit trail, CloudTrail). To be confirmed with the system owners.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Proposed roadmap (for discussion)</h2>
+        <div class="grid g4">
+          <div class="kpi pass"><b>Phase 1: POC</b><div class="small">This demo. Mock data, full logic and workflow.</div></div>
+          <div class="kpi"><b>Phase 2: Real extracts</b><div class="small">Read-only file or API pulls from the four sources.</div></div>
+          <div class="kpi"><b>Phase 3: Scheduled runs</b><div class="small">Automated monthly runs, stored history, secure hosting.</div></div>
+          <div class="kpi"><b>Phase 4: Continuous</b><div class="small">Alerting and ticketing on breach; more controls.</div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+// ---------- Helpers ----------
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const $=id=>document.getElementById(id);
+const ymd=d=>d.toISOString().slice(0,10);
+const dt=s=>new Date(s+"T00:00:00Z");
+const addDays=(s,n)=>{const d=dt(s);d.setUTCDate(d.getUTCDate()+n);return ymd(d)};
+const isWk=s=>{const g=dt(s).getUTCDay();return g!==0&&g!==6};
+function addBiz(s,n){let d=s;while(n>0){d=addDays(d,1);if(isWk(d))n--}return d}
+function bizDiff(a,b){if(b<=a)return 0;let n=0,d=a;while(d<b){d=addDays(d,1);if(isWk(d))n++}return n}   // weekdays in (a,b]; no holiday calendar
+
+// ---------- Mock data (deterministic) ----------
+const R=rng(42);
+const first=["Ava","Liam","Noah","Mia","Ethan","Zoe","Lucas","Ella","Mason","Nora","Owen","Ivy","Caleb","Maya","Eli","Luna","Jack","Aria","Ryan","Chloe","Dylan","Sara","Aiden","Leah","Nate","Ruby","Omar","Priya","Wei","Hana"];
+const last=["Nguyen","Smith","Patel","Garcia","Kim","Johnson","Lee","Brown","Davis","Martin","Clark","Lopez","Young","Allen","Scott","Adams","Baker","Perez","Hill","Reed","Cook","Rivera","Ward","Cruz","Ross","Gray","Price","Wood","Bell","Cole"];
+const depts=["Finance","IT","HR","Sales","Operations","Legal","Marketing"];
+const SYSTEMS=["AD","Salesforce","AWS"];
+const ASOF_DEFAULT="2026-12-07";
+const workday=[], access=[];   // access: {id,system,account,enabled,disabledOn}
+for(let i=0;i<60;i++){
+  const id="E"+(10100+i*7), nm=first[i%30]+" "+last[(i*7+3)%30];
+  const term=addBiz("2026-06-01",Math.floor(R()*125));
+  const dept=depts[Math.floor(R()*depts.length)];
+  workday.push({id,name:nm,dept,term});
+  const base=(nm[0]+nm.split(" ")[1]).toLowerCase();
+  const has={AD:true,Salesforce:R()<(dept==="Sales"?.9:.35),AWS:R()<(dept==="IT"?.8:.1)};
+  SYSTEMS.forEach(sys=>{
+    if(!has[sys])return;
+    const account=sys==="AD"?base:sys==="Salesforce"?base+"@corp.example":"iam-"+base;
+    const r=R(); let enabled=false,disabledOn=null;
+    if(r<.72) disabledOn=addBiz(term,Math.floor(R()*21));
+    else if(r<.85){const d=addBiz(term,46+Math.floor(R()*40)); if(d<=ASOF_DEFAULT) disabledOn=d; else enabled=true}
+    else enabled=true;
+    access.push({id,system:sys,account,enabled,disabledOn});
+  });
+}
+
+// ---------- State ----------
+let rows=[], ran=false, params={};
+const store={get:(k,d)=>JSON.parse(localStorage.getItem("ac_"+k)||d),set:(k,v)=>localStorage.setItem("ac_"+k,JSON.stringify(v))};
+let review=store.get("review","{}"), signoff=store.get("signoff","{}");
+const key=r=>r.id+"|"+r.system;
+
+// ---------- Test logic ----------
+function classify(w,a,asof,SLA){
+  if(a.enabled){const e=bizDiff(w.term,asof);return e>SLA?{result:"Exception - Still Active",days:e,note:`Still enabled ${e} business days after termination (${e-SLA} past SLA)`}
+                                                 :{result:"Pending - Within SLA",days:e,note:`Still enabled; ${SLA-e} business day(s) of SLA remaining`}}
+  const d=bizDiff(w.term,a.disabledOn);
+  return d<=SLA?{result:"Pass",days:d,note:""}:{result:"Exception - Late",days:d,note:`Disabled ${d} business days after termination (${d-SLA} past SLA)`};
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function runTest(){
+  params={ps:pStart.value,pe:pEnd.value,asof:asOf.value,SLA:+sla.value,mode:mode.value,n:+sampleN.value};
+  runBtn.disabled=true; results.classList.remove("hidden"); noRun.classList.add("hidden");
+  const wmap=Object.fromEntries(workday.map(w=>[w.id,w]));
+  const inPeriod=workday.filter(w=>w.term>=params.ps&&w.term<=params.pe);
+  const ids=new Set(inPeriod.map(w=>w.id));
+  let all=access.filter(a=>ids.has(a.id)).map(a=>{const w=wmap[a.id];
+    return {id:w.id,name:w.name,dept:w.dept,term:w.term,system:a.system,account:a.account,adStatus:a.enabled?"Enabled":"Disabled",disabledOn:a.disabledOn||"-",...classify(w,a,params.asof,params.SLA)}});
+  all.sort((x,y)=>x.term.localeCompare(y.term)||x.id.localeCompare(y.id)||x.system.localeCompare(y.system));
+  let sampled=new Set(all.map(key));
+  if(params.mode==="sample"){const rs=rng(7),arr=all.map(key);for(let i=arr.length-1;i>0;i--){const j=Math.floor(rs()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}
+    sampled=new Set(arr.slice(0,params.n));all.forEach(r=>{if(!sampled.has(key(r))){r.result="Not in sample";r.note="Not selected for testing";}})}
+  rows=all;
+  // staged procedure log (demo effect)
+  const tested=rows.filter(r=>r.result!=="Not in sample");
+  const log=[`Loaded ${workday.length} Workday records; ${inPeriod.length} terminations between ${params.ps} and ${params.pe}`,
+    `Loaded ${access.length} account records across AD, Salesforce and AWS; matched ${rows.length} on Employee ID`,
+    `Applied SLA: access removed within ${params.SLA} business days (weekends excluded, no holiday calendar)`,
+    params.mode==="sample"?`Selected random sample of ${tested.length} of ${rows.length} access records`:`Testing full population: ${rows.length} access records`,
+    `Classified ${tested.length} records: ${tested.filter(r=>r.result==="Pass").length} pass, ${tested.filter(r=>r.result.startsWith("Exception")).length} exceptions, ${tested.filter(r=>r.result.startsWith("Pending")).length} pending`];
+  steps.innerHTML="";
+  for(const s of log){steps.insertAdjacentHTML("beforeend",`<li><span class="n">&#10003;</span><span>${s}</span></li>`);await sleep(280)}
+  ran=true; signoff={};store.set("signoff",signoff);
+  render(); runBtn.disabled=false;
+}
+
+// ---------- Rendering ----------
+const pill=r=>`<span class="pill ${r==="Pass"?"p-pass":r.includes("Late")?"p-late":r.includes("Active")?"p-active":r.startsWith("Pending")?"p-pend":"p-na"}">${r}</span>`;
+const exc=()=>rows.filter(r=>r.result.startsWith("Exception"));
+const testedRows=()=>rows.filter(r=>r.result!=="Not in sample");
+function render(){
+  const ex=exc(), t=testedRows(), denom=t.filter(r=>!r.result.startsWith("Pending")).length;
+  hdrRun.textContent="Last run "+new Date().toLocaleTimeString();
+  kPop.textContent=t.length; kPopL.textContent=params.mode==="sample"?`Sampled (of ${rows.length})`:"Access records tested";
+  kPass.textContent=t.filter(r=>r.result==="Pass").length; kExc.textContent=ex.length;
+  kRate.textContent=(denom?Math.round(ex.length/denom*100):0)+"%"; exBadge.textContent=ex.length;
+  sysTable.innerHTML=`<tr><th>System</th><th>Tested</th><th>Pass</th><th>Exceptions</th><th>Pending</th></tr>`+SYSTEMS.map(s=>{const x=t.filter(r=>r.system===s);
+    return `<tr><td><span class="sys">${s}</span></td><td>${x.length}</td><td>${x.filter(r=>r.result==="Pass").length}</td><td><b>${x.filter(r=>r.result.startsWith("Exception")).length}</b></td><td>${x.filter(r=>r.result.startsWith("Pending")).length}</td></tr>`}).join("");
+  drawChart(); drawPop(); drawEx(); drawWp(); drawSign();
+}
+function drawChart(){
+  const SLA=params.SLA;
+  const b=[["0-5",0],["6-15",0],["16-30",0],["31-45",0],["46-60",0],["61+",0],["Active",0]];
+  testedRows().forEach(r=>{if(r.result.startsWith("Pending"))return;const d=r.days,i=r.result.includes("Active")?6:d<=5?0:d<=15?1:d<=30?2:d<=45?3:d<=60?4:5;b[i][1]++});
+  const max=Math.max(1,...b.map(x=>x[1])),W=520,H=200,bw=W/b.length;
+  chart.setAttribute("viewBox",`0 0 ${W} 220`);
+  chart.innerHTML=b.map((x,i)=>{const h=x[1]/max*(H-50),c=i<=3?"#86bc25":i===6?"#c8102e":"#e08a00";
+    return `<rect x="${i*bw+12}" y="${H-25-h}" width="${bw-24}" height="${h}" fill="${c}"/><text x="${i*bw+bw/2}" y="${H-8}" text-anchor="middle" class="bar-label">${x[0]}</text><text x="${i*bw+bw/2}" y="${H-30-h}" text-anchor="middle" font-size="12" font-weight="700">${x[1]}</text>`}).join("")+
+    `<text x="${W}" y="12" text-anchor="end" class="bar-label">Bars 0-45 are within the default SLA; "Active" = still enabled past SLA</text>`;
+}
+function drawPop(){
+  const s=fSystem.value,f=fResult.value,q=fSearch.value.toLowerCase();
+  const data=rows.filter(r=>(!s||r.system===s)&&(!f||r.result===f)&&(!q||(r.name+r.id+r.dept).toLowerCase().includes(q)));
+  popTable.innerHTML=`<tr><th>Emp ID</th><th>Name</th><th>Dept</th><th>Term date (Workday)</th><th>System</th><th>Account</th><th>Status</th><th>Disabled on</th><th>Bus. days</th><th>Result</th></tr>`+
+    (data.map(r=>`<tr><td>${r.id}</td><td>${r.name}</td><td>${r.dept}</td><td>${r.term}</td><td><span class="sys">${r.system}</span></td><td>${r.account}</td><td>${r.adStatus}</td><td>${r.disabledOn}</td><td>${r.days??"-"}</td><td>${pill(r.result)}</td></tr>`).join("")||`<tr><td colspan="10" class="small">No records. Run the test first.</td></tr>`);
+}
+function drawEx(){
+  const ex=exc();
+  exTable.innerHTML=`<tr><th>Emp ID</th><th>Name</th><th>Term date</th><th>System</th><th>Result</th><th>Detail</th><th>Status</th><th>Reviewer comment</th></tr>`+
+   (ex.map(r=>{const k=key(r),v=review[k]||{status:"Open",note:""};
+    return `<tr><td>${r.id}</td><td>${r.name}<div class="small">${r.dept}</div></td><td>${r.term}</td><td><span class="sys">${r.system}</span></td><td>${pill(r.result)}</td><td>${r.note}</td>
+     <td><select data-k="${k}" class="st">${["Open","Under review","Resolved","Accepted risk"].map(s=>`<option ${s===v.status?"selected":""}>${s}</option>`).join("")}</select></td>
+     <td><input data-k="${k}" class="nt" value="${v.note.replace(/"/g,"&quot;")}" placeholder="Add comment" style="width:100%"></td></tr>`}).join("")||`<tr><td colspan="8" class="small">No exceptions. Run the test first.</td></tr>`);
+  document.querySelectorAll(".st,.nt").forEach(el=>el.onchange=()=>{
+    const k=el.dataset.k;review[k]=review[k]||{status:"Open",note:""};
+    el.classList.contains("st")?review[k].status=el.value:review[k].note=el.value;store.set("review",review);drawWp()});
+}
+function drawWp(){
+  if(!ran){wp.innerHTML='<span class="small">Run the test to populate.</span>';return}
+  const ex=exc(),t=testedRows(),open=ex.filter(r=>(review[key(r)]?.status||"Open")==="Open").length;
+  const pend=t.filter(r=>r.result.startsWith("Pending")).length, denom=t.length-pend;
+  wp.innerHTML=`<h2>Test summary</h2><dl>
+    <dt>Control</dt><dd>ITGC-AC-04 Termination access removal</dd>
+    <dt>Systems</dt><dd>${SYSTEMS.join(", ")}</dd>
+    <dt>Period</dt><dd>${params.ps} to ${params.pe} (extract as of ${params.asof})</dd>
+    <dt>SLA</dt><dd>${params.SLA} business days</dd>
+    <dt>Approach</dt><dd>${params.mode==="sample"?`Random sample: ${t.length} of ${rows.length} access records`:`Full population: ${rows.length} access records`}</dd>
+    <dt>Pending (within SLA)</dt><dd>${pend}, excluded from exception rate</dd>
+    <dt>Exceptions</dt><dd>${ex.length} (${open} open)</dd></dl>
+    <div class="concl ${ex.length?"":"ok"}" style="margin-top:14px">${ex.length?`${ex.length} exception(s) noted (${Math.round(ex.length/Math.max(denom,1)*100)}% of conclusive records). Control NOT operating effectively without remediation.`:"No exceptions noted. Control operating effectively."}</div>`;
+}
+function drawSign(){
+  const mk=(role,el,locked)=>{const s=signoff[role];
+    el.className="sign"+(s?" done":"");
+    el.innerHTML=`<div class="small">${role==="prep"?"Prepared by":"Reviewed by"}</div>`+(s?`<div class="who">${s.name}</div><div class="small">${s.at}</div>`:
+      `<input id="${role}Name" placeholder="Full name" style="width:100%;margin:6px 0" ${locked?"disabled":""}><button class="btn" id="${role}Btn" ${locked?"disabled":""}>Sign off</button>`);
+    if(!s&&!locked)$(role+"Btn").onclick=()=>{const n=$(role+"Name").value.trim();if(!n)return $(role+"Name").focus();
+      signoff[role]={name:n,at:new Date().toLocaleString()};store.set("signoff",signoff);drawSign()}};
+  mk("prep",signPrep,!ran); mk("rev",signRev,!ran||!signoff.prep);
+}
+function csv(name,data){
+  const cols=["id","name","dept","term","system","account","adStatus","disabledOn","days","result","note"];
+  const t=[cols.join(",")].concat(data.map(r=>cols.map(c=>`"${String(r[c]??"").replace(/"/g,'""')}"`).join(","))).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download=name;a.click();
+}
+
+// ---------- Wiring ----------
+runBtn.onclick=runTest; fSystem.onchange=fResult.onchange=fSearch.oninput=drawPop;
+mode.onchange=()=>sampleBox.classList.toggle("hidden",mode.value!=="sample");
+csvPop.onclick=()=>csv("population.csv",rows); csvEx.onclick=()=>csv("exceptions.csv",exc());
+concNote.value=localStorage.getItem("ac_conc")||""; concNote.oninput=()=>localStorage.setItem("ac_conc",concNote.value);
+resetDemo.onclick=()=>{Object.keys(localStorage).filter(k=>k.startsWith("ac_")).forEach(k=>localStorage.removeItem(k));location.reload()};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));
+  ["overview","population","exceptions","workpaper","approach"].forEach(t=>$("tab-"+t).classList.toggle("hidden",t!==b.dataset.tab));
+});
+drawPop(); drawEx(); drawWp(); drawSign();
+</script>
+</body>
+</html>
